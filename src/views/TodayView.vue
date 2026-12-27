@@ -136,6 +136,18 @@ onMounted(() => {
       <AppButton :icon="Share2" variant="ghost" block :disabled="!items.length" @click="shareOpen=true">Condividi allenamento</AppButton>
     </div>
 
+    <p v-if="loading" class="muted" role="status">Caricamento allenamento…</p>
+    <AppEmptyState v-else-if="!items.length" title="Nessun allenamento registrato" description="Aggiungi una serie pesi o un esercizio cardio per iniziare.">
+      <AppButton :icon="Dumbbell" block @click="$router.push('/dashboard/pesi/nuovo')">Nuova serie pesi</AppButton>
+      <AppButton :icon="Bike" variant="secondary" block @click="$router.push('/dashboard/cardio/nuovo')">Nuova serie cardio</AppButton>
+    </AppEmptyState>
+    <section v-else class="day-list" aria-label="Allenamento di oggi">
+      <template v-for="item in items" :key="item.data.id">
+        <WeightLogCard v-if="item.type === 'weights'" :log="item.data" @delete="deleting = $event" />
+        <CardioLogCard v-else :log="item.data" @delete="deletingCardio = $event" />
+      </template>
+    </section>
+
     <section v-if="!loading && allSuggestions.length" class="suggestions" aria-labelledby="suggestions-title">
       <div class="suggestions__heading">
         <div class="suggestions__icon"><Lightbulb :size="22" aria-hidden="true" /></div>
@@ -161,18 +173,6 @@ onMounted(() => {
       <AppButton v-if="hiddenSuggestionCount > 0" variant="ghost" block @click="visibleSuggestionCount += 6">
         Mostra altri {{ Math.min(6, hiddenSuggestionCount) }} esercizi
       </AppButton>
-    </section>
-
-    <p v-if="loading" class="muted" role="status">Caricamento allenamento…</p>
-    <AppEmptyState v-else-if="!items.length" title="Nessun allenamento registrato" description="Aggiungi una serie pesi o un esercizio cardio per iniziare.">
-      <AppButton :icon="Dumbbell" block @click="$router.push('/dashboard/pesi/nuovo')">Nuova serie pesi</AppButton>
-      <AppButton :icon="Bike" variant="secondary" block @click="$router.push('/dashboard/cardio/nuovo')">Nuova serie cardio</AppButton>
-    </AppEmptyState>
-    <section v-else class="day-list" aria-label="Allenamento di oggi">
-      <template v-for="item in items" :key="item.data.id">
-        <WeightLogCard v-if="item.type === 'weights'" :log="item.data" @delete="deleting = $event" />
-        <CardioLogCard v-else :log="item.data" @delete="deletingCardio = $event" />
-      </template>
     </section>
 
     <AppConfirmDialog :open="Boolean(deleting)" title="Eliminare la registrazione?" :message="`Verranno eliminate tutte le serie di ${deleting?.exerciseName ?? 'questo esercizio'}. L’esercizio resterà disponibile.`" confirm-label="Elimina" danger @close="deleting = null" @confirm="confirmDelete" />
